@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>PROJECT: WILDLANDS 0.5</title>
+<title>PROJECT: WILDLANDS 0.6</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#f4f0df;font-family:Arial,sans-serif;touch-action:none}
 canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none}
@@ -23,13 +23,13 @@ canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none}
 </head>
 <body>
 <div id="hud">
- <div id="top"><div id="brand">PROJECT: WILDLANDS · 0.5</div></div>
+ <div id="top"><div id="brand">PROJECT: WILDLANDS · 0.6</div></div>
  <button id="cameraBtn">Ligar câmera</button>
  <div id="cameraBox"><video id="video" autoplay playsinline muted></video><div id="camLabel">CÂMERA</div></div>
 </div>
 <div id="overlay"><div id="welcome">
  <div class="sub">UM MUNDO PARA EXPLORAR</div><h1>WILDLANDS</h1>
- <p>Explore a floresta em primeira pessoa. Marche parado para caminhar e mova as mãos diante da câmera para vê-las no jogo.</p>
+ <p>Explore a floresta em primeira pessoa. Marche para caminhar, mova as mãos para vê-las no jogo e vire a cabeça para olhar ao redor.</p>
  <p><b>Toque em entrar e depois em ligar câmera.</b> Permita o acesso à câmera.</p>
  <button id="enterBtn">Entrar no mundo</button>
 </div></div>
@@ -40,119 +40,101 @@ import {PoseLandmarker,HandLandmarker,FilesetResolver} from 'https://cdn.jsdeliv
 
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc4c9);scene.fog=new THREE.Fog(0x9bc4c9,24,95);
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,180);
-const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,((('ontouchstart'in window)||navigator.maxTouchPoints>0))?0.85:1));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,((('ontouchstart'in window)||navigator.maxTouchPoints>0))?0.68:0.9));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe2f2ff,0x586044,2));const sun=new THREE.DirectionalLight(0xffe5b5,2.2);sun.position.set(-12,25,12);scene.add(sun);
 const mat=c=>new THREE.MeshLambertMaterial({color:c});
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),mat(0x66834c));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;scene.add(ground);
 const pathMat=mat(0xb49b70);for(let i=0;i<22;i++){const z=8-i*4.2,x=Math.sin(i*.28)*2.2,s=new THREE.Mesh(new THREE.BoxGeometry(3.4,.035,4.6),pathMat);s.position.set(x,.005,z);s.rotation.y=Math.sin(i*.28)*-.12;scene.add(s)}
 const trunkMat=mat(0x65452f),leaves=[0x456b43,0x567d49,0x789454,0x355b43].map(mat);
 function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);const t=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,1.8,5),trunkMat);t.position.y=.9;g.add(t);for(let j=0;j<2;j++){const c=new THREE.Mesh(new THREE.ConeGeometry(j?.78:1.05,j?1.9:2.4,5),leaves[Math.floor(Math.random()*4)]);c.position.y=j?3.35:2.45;g.add(c)}scene.add(g)}
-for(let i=0;i<125;i++){const side=Math.random()<.5?-1:1;tree(side*(5+Math.random()*24),10-Math.random()*100,.65+Math.random()*1.15)}
-for(let i=0;i<18;i++){const h=new THREE.Mesh(new THREE.ConeGeometry(8+Math.random()*8,10+Math.random()*13,5),mat([0x718b72,0x829b83,0x647d70][i%3]));h.position.set((i-9)*13,4,-48-Math.random()*22);scene.add(h)}
+for(let i=0;i<82;i++){const side=Math.random()<.5?-1:1;tree(side*(5+Math.random()*24),10-Math.random()*100,.65+Math.random()*1.15)}
+for(let i=0;i<12;i++){const h=new THREE.Mesh(new THREE.ConeGeometry(8+Math.random()*8,10+Math.random()*13,5),mat([0x718b72,0x829b83,0x647d70][i%3]));h.position.set((i-9)*13,4,-48-Math.random()*22);scene.add(h)}
 const arch=new THREE.Group();arch.position.set(-5,0,-24);for(const x of [-1.35,1.35]){const p=new THREE.Mesh(new THREE.BoxGeometry(.65,3.2,.7),mat(0x777c78));p.position.set(x,1.6,0);arch.add(p)}const lintel=new THREE.Mesh(new THREE.BoxGeometry(3.4,.65,.8),mat(0x777c78));lintel.position.y=3.25;arch.add(lintel);scene.add(arch);
 const tower=new THREE.Group();tower.position.set(12,0,-42);const tb=new THREE.Mesh(new THREE.BoxGeometry(3,6,3),mat(0xc5b28a));tb.position.y=3;tower.add(tb);const tr=new THREE.Mesh(new THREE.ConeGeometry(2.5,2.8,4),mat(0x76513a));tr.position.y=7.4;tr.rotation.y=Math.PI/4;tower.add(tr);scene.add(tower);
 
 const player=new THREE.Object3D();player.position.set(0,0,7);scene.add(player);player.add(camera);camera.position.set(0,1.68,0);
-let yaw=0,pitch=0,keys={},touchMove={};const isTouch=('ontouchstart'in window)||navigator.maxTouchPoints>0;
+let yaw=0,pitch=0,headYaw=0,headPitch=0,targetHeadYaw=0,targetHeadPitch=0,keys={},touchMove={};const isTouch=('ontouchstart'in window)||navigator.maxTouchPoints>0;
 function look(dx,dy){yaw-=dx*.0022;pitch=Math.max(-1.15,Math.min(1.15,pitch-dy*.0022));player.rotation.y=yaw;camera.rotation.x=pitch}
 let locked=false;renderer.domElement.addEventListener('click',()=>{if(!isTouch)renderer.domElement.requestPointerLock?.()});document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);document.addEventListener('mousemove',e=>{if(locked)look(e.movementX,e.movementY)});
 let lastTouch=null;renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length)lastTouch={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});renderer.domElement.addEventListener('touchmove',e=>{if(!lastTouch||!e.touches.length)return;const t=e.touches[0];look(t.clientX-lastTouch.x,t.clientY-lastTouch.y);lastTouch={x:t.clientX,y:t.clientY}},{passive:true});renderer.domElement.addEventListener('touchend',()=>lastTouch=null);
 document.addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 
-// Mãos
+// Mãos pequenas e estilizadas: sem braços, com poucos polígonos para aliviar o celular.
 const handRigs=[];
-const handBones=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
-const skin= new THREE.MeshLambertMaterial({color:0xd7a77e});
-
-// Braços
-const armRigs=[];
-function makeArmRig(){
- const group=new THREE.Group();camera.add(group);
- const upper=new THREE.Mesh(new THREE.CylinderGeometry(.065,.085,1,5),skin);
- const fore=new THREE.Mesh(new THREE.CylinderGeometry(.045,.06,1,5),skin);
- const shoulder=new THREE.Mesh(new THREE.SphereGeometry(.075,6,5),skin);
- const elbow=new THREE.Mesh(new THREE.SphereGeometry(.055,6,5),skin);
- const wrist=new THREE.Mesh(new THREE.SphereGeometry(.045,6,5),skin);
- group.add(upper,fore,shoulder,elbow,wrist);
- return {group,upper,fore,shoulder,elbow,wrist};
-}
-armRigs.push(makeArmRig(),makeArmRig());
-function setArmSegment(mesh,a,b){const d=b.clone().sub(a);mesh.position.copy(a).add(b).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());mesh.scale.set(1,d.length(),1)}
-function updateArmRig(rig,landmarks,side){
- const ids=side===0?[11,13,15]:[12,14,16];
- const pts=ids.map(i=>{const p=landmarks[i];return new THREE.Vector3((.5-p.x)*1.28,(.5-p.y)*.94-.08,-.88+Math.max(-.18,Math.min(.18,p.z))*.25)});
- const [shoulder,elbow,wrist]=pts;
- rig.shoulder.position.copy(shoulder);rig.elbow.position.copy(elbow);rig.wrist.position.copy(wrist);
- setArmSegment(rig.upper,shoulder,elbow);setArmSegment(rig.fore,elbow,wrist);
- rig.group.visible=true;
-}
-function hideArms(){armRigs.forEach(a=>a.group.visible=false)}
+const skin=new THREE.MeshLambertMaterial({color:0xd7a77e});
+const handPaths=[[1,2,4],[5,6,8],[9,10,12],[13,14,16],[17,18,20]];
+const upAxis=new THREE.Vector3(0,1,0);
 function makeHand(){
  const group=new THREE.Group();camera.add(group);
- const palm=new THREE.Mesh(new THREE.BoxGeometry(.16,.19,.055),skin);group.add(palm);
- const joints=[];for(let i=0;i<21;i++){const m=new THREE.Mesh(new THREE.IcosahedronGeometry(i===0?.03:.021,0),skin);group.add(m);joints.push(m)}
- const bones=[];for(const [a,b] of handBones){const mesh=new THREE.Mesh(new THREE.CylinderGeometry(.012,.015,1,4),skin);group.add(mesh);bones.push({mesh,a,b})}
- return {group,palm,joints,bones,visible:false};
+ const palm=new THREE.Mesh(new THREE.SphereGeometry(1,6,5),skin);palm.scale.set(.052,.064,.022);group.add(palm);
+ const fingers=[];
+ for(let i=0;i<5;i++){const a=new THREE.Mesh(new THREE.CylinderGeometry(.006,.009,1,4),skin);const b=new THREE.Mesh(new THREE.CylinderGeometry(.004,.006,1,4),skin);group.add(a,b);fingers.push([a,b]);}
+ return {group,palm,fingers};
 }
 handRigs.push(makeHand(),makeHand());
-const boneUp=new THREE.Vector3(0,1,0);
+function setFingerSegment(mesh,a,b){const d=b.clone().sub(a);mesh.position.copy(a).add(b).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(upAxis,d.clone().normalize());mesh.scale.set(1,d.length(),1)}
 function updateHandRig(rig,lm){
- const pts=lm.map(p=>new THREE.Vector3((.5-p.x)*1.22,(.5-p.y)*.88-.02,-.92+Math.max(-.15,Math.min(.15,p.z))*.35));
- const wrist=pts[0],mid=pts[9];rig.palm.position.copy(wrist).lerp(mid,.48);rig.palm.position.z-=.015;
- const palmDir=mid.clone().sub(wrist);rig.palm.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),palmDir.clone().normalize());
- rig.palm.scale.set(1,Math.max(.75,palmDir.length()*5.0),1);
- for(let i=0;i<21;i++)rig.joints[i].position.copy(pts[i]);
- for(const b of rig.bones){const a=pts[b.a],c=pts[b.b],d=c.clone().sub(a);b.mesh.position.copy(a).add(c).multiplyScalar(.5);b.mesh.quaternion.setFromUnitVectors(boneUp,d.clone().normalize());b.mesh.scale.set(1,d.length(),1)}
- rig.group.visible=true;rig.visible=true;
+ const pts=lm.map(p=>new THREE.Vector3((.5-p.x)*.68,(.5-p.y)*.55-.18,-.76+Math.max(-.15,Math.min(.15,p.z))*.16));
+ const wrist=pts[0],knuckles=pts[9].clone().lerp(pts[17],.5);
+ rig.palm.position.copy(wrist).lerp(knuckles,.48);
+ rig.palm.quaternion.setFromUnitVectors(upAxis,knuckles.clone().sub(wrist).normalize());
+ for(let i=0;i<5;i++){const path=handPaths[i],mid=pts[path[1]],tip=pts[path[2]];setFingerSegment(rig.fingers[i][0],pts[path[0]],mid);setFingerSegment(rig.fingers[i][1],mid,tip)}
+ rig.group.visible=true;
 }
-function hideHands(){handRigs.forEach(h=>{h.group.visible=false;h.visible=false})}
+function hideHands(){handRigs.forEach(h=>h.group.visible=false)}
 
 const video=document.getElementById('video'),cameraBtn=document.getElementById('cameraBtn');
 let pose=null,hands=null,stream=null,lastPoseAt=0,lastHandsAt=0,calibrated=false,baseline={left:0,right:0},walkPower=0,lastStep=0,lastSide=0;
-let smoothedHands=[null,null],smoothedPose=null;
+let smoothedHands=[null,null],smoothedPose=null,headNeutral=null;
 async function startCamera(){
  try{
   cameraBtn.disabled=true;cameraBtn.textContent='Carregando...';
   const vision=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
-  pose=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'CPU'},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5});
+  pose=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'CPU'},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5});
   hands=await HandLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:'CPU'},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.55,minHandPresenceConfidence:.55,minTrackingConfidence:.55});
-  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:320},height:{ideal:240},frameRate:{ideal:24,max:30}},audio:false});
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:256},height:{ideal:192},frameRate:{ideal:20,max:24}},audio:false});
   video.srcObject=stream;await video.play();cameraBtn.textContent='Desligar câmera';cameraBtn.disabled=false;
  }catch(err){console.error(err);cameraBtn.textContent='Ligar câmera';cameraBtn.disabled=false;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;pose=null;hands=null}
 }
-function stopCamera(){cameraBtn.disabled=false;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;pose=null;hands=null;video.srcObject=null;cameraBtn.textContent='Ligar câmera';calibrated=false;walkPower=0;smoothedHands=[null,null];smoothedPose=null;hideHands();hideArms()}
+function stopCamera(){cameraBtn.disabled=false;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;pose=null;hands=null;video.srcObject=null;cameraBtn.textContent='Ligar câmera';calibrated=false;walkPower=0;smoothedHands=[null,null];smoothedPose=null;headNeutral=null;targetHeadYaw=targetHeadPitch=headYaw=headPitch=0;hideHands()}
 cameraBtn.addEventListener('click',()=>stream?stopCamera():startCamera());
 
 function updateTracking(now){
  if(!stream||video.readyState<2)return;
- // Pose a 10 Hz e mãos a ~15 Hz: reduz chamadas pesadas sem travar o render.
- if(pose&&now-lastPoseAt>=100){
+ if(pose&&now-lastPoseAt>=125){
   lastPoseAt=now;const r=pose.detectForVideo(video,now);
   if(r.landmarks?.length){
    const p=r.landmarks[0];
    if(!smoothedPose)smoothedPose=p.map(v=>({...v}));
    else p.forEach((v,i)=>{smoothedPose[i].x=THREE.MathUtils.lerp(smoothedPose[i].x,v.x,.68);smoothedPose[i].y=THREE.MathUtils.lerp(smoothedPose[i].y,v.y,.68);smoothedPose[i].z=THREE.MathUtils.lerp(smoothedPose[i].z,v.z,.68)});
-   updateArmRig(armRigs[0],smoothedPose,0);updateArmRig(armRigs[1],smoothedPose,1);
+   const nose=smoothedPose[0],earMidX=(smoothedPose[7].x+smoothedPose[8].x)*.5,eyeMidY=(smoothedPose[2].y+smoothedPose[5].y)*.5;
+   const faceYaw=nose.x-earMidX,facePitch=nose.y-eyeMidY;
+   if(!headNeutral)headNeutral={yaw:faceYaw,pitch:facePitch};
+   targetHeadYaw=THREE.MathUtils.clamp((faceYaw-headNeutral.yaw)*4.2,-.62,.62);
+   targetHeadPitch=THREE.MathUtils.clamp((facePitch-headNeutral.pitch)*3.4,-.38,.38);
    if(!calibrated){baseline.left=smoothedPose[23].y-smoothedPose[25].y;baseline.right=smoothedPose[24].y-smoothedPose[26].y;calibrated=true;lastStep=now}
    else {const l=(smoothedPose[23].y-smoothedPose[25].y)-baseline.left,rr=(smoothedPose[24].y-smoothedPose[26].y)-baseline.right,d=l-rr,mag=Math.max(l,rr);let side=Math.abs(d)>.045?Math.sign(d):0;if(side&&side!==lastSide&&mag>.035&&now-lastStep>230){lastStep=now;lastSide=side}const recent=now-lastStep<650;const target=recent?THREE.MathUtils.clamp((mag-.025)*13,0,1):0;walkPower=THREE.MathUtils.lerp(walkPower,target,.3)}
-  }else{hideArms();smoothedPose=null;calibrated=false;walkPower=0}
+  }else{smoothedPose=null;calibrated=false;walkPower=0;targetHeadYaw=targetHeadPitch=0}
  }
- if(hands&&now-lastHandsAt>=66){
+ if(hands&&now-lastHandsAt>=83){
   lastHandsAt=now;const r=hands.detectForVideo(video,now),found=r.landmarks||[];hideHands();
   const sorted=found.map(lm=>({lm,x:lm.reduce((sum,p)=>sum+p.x,0)/lm.length})).sort((a,b)=>a.x-b.x);
-  sorted.forEach((item,i)=>{if(i<2){if(!smoothedHands[i])smoothedHands[i]=item.lm.map(p=>({...p}));else item.lm.forEach((p,j)=>{smoothedHands[i][j].x=THREE.MathUtils.lerp(smoothedHands[i][j].x,p.x,.68);smoothedHands[i][j].y=THREE.MathUtils.lerp(smoothedHands[i][j].y,p.y,.68);smoothedHands[i][j].z=THREE.MathUtils.lerp(smoothedHands[i][j].z,p.z,.68)});updateHandRig(handRigs[i],smoothedHands[i])}});
+  sorted.forEach((item,i)=>{if(i<2){if(!smoothedHands[i])smoothedHands[i]=item.lm.map(p=>({...p}));else item.lm.forEach((p,j)=>{smoothedHands[i][j].x=THREE.MathUtils.lerp(smoothedHands[i][j].x,p.x,.78);smoothedHands[i][j].y=THREE.MathUtils.lerp(smoothedHands[i][j].y,p.y,.78);smoothedHands[i][j].z=THREE.MathUtils.lerp(smoothedHands[i][j].z,p.z,.78)});updateHandRig(handRigs[i],smoothedHands[i])}});
   for(let i=sorted.length;i<2;i++)smoothedHands[i]=null;
  }
 }
 
-let last=performance.now();
+let last=performance.now(),lastRender=0;const mobile=(('ontouchstart'in window)||navigator.maxTouchPoints>0),renderInterval=mobile?1000/30:1000/60;
 function animate(now){requestAnimationFrame(animate);const dt=Math.min(.04,(now-last)/1000);last=now;updateTracking(now);
+ headYaw=THREE.MathUtils.lerp(headYaw,targetHeadYaw,.16);headPitch=THREE.MathUtils.lerp(headPitch,targetHeadPitch,.16);camera.rotation.y=headYaw;camera.rotation.x=pitch+headPitch;
+ if(now-lastRender<renderInterval)return;lastRender=now;
  let f=(keys.w||keys.arrowup||touchMove.forward?1:0)-(keys.s||keys.arrowdown||touchMove.back?1:0),s=(keys.d||keys.arrowright||touchMove.right?1:0)-(keys.a||keys.arrowleft||touchMove.left?1:0),manual=Math.abs(f)+Math.abs(s)>0,speed=manual?4.2:(calibrated?walkPower*3.4:0);
  if(speed>0){const forward=new THREE.Vector3(0,0,-1).applyQuaternion(player.quaternion),right=new THREE.Vector3(1,0,0).applyQuaternion(player.quaternion);if(!manual)player.position.addScaledVector(forward,speed*dt);else player.position.addScaledVector(forward.multiplyScalar(f).add(right.multiplyScalar(s)).normalize(),speed*dt)}
- player.position.x=THREE.MathUtils.clamp(player.position.x,-18,18);player.position.z=THREE.MathUtils.clamp(player.position.z,-88,12);camera.position.y=1.68+(speed>0?Math.sin(now*.012)*.025:0);
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-18,18);player.position.z=THREE.MathUtils.clamp(player.position.z,-88,12);camera.position.y=1.68+(speed>0?Math.sin(now*.012)*.018:0);
  renderer.render(scene,camera)}
 requestAnimationFrame(animate);
 document.getElementById('enterBtn').addEventListener('click',()=>document.getElementById('overlay').style.display='none');
+
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script>
 </body>
