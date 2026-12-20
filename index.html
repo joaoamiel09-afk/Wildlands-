@@ -3,139 +3,198 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>PROJECT: WILDLANDS 0.6</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>PROJECT: WILDLANDS 0.7</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#f4f0df;font-family:Arial,sans-serif;touch-action:none}
-canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none}
-#top{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:flex-start;pointer-events:none}
-#brand{font-weight:800;letter-spacing:1.5px;font-size:11px;background:#0c1418b8;padding:7px 10px;border-radius:9px;text-shadow:0 1px 4px #000}
-#cameraBtn{pointer-events:auto;position:absolute;left:8px;bottom:8px;border:1px solid #ffffff55;border-radius:10px;padding:10px 13px;background:#c5a76b;color:#17201c;font-weight:800;font-size:12px;box-shadow:0 3px 12px #0007}
-#cameraBtn:disabled{opacity:.55}
-#cameraBox{position:absolute;right:8px;bottom:8px;width:25vw;max-width:25vw;min-width:100px;aspect-ratio:4/3;overflow:hidden;border-radius:10px;border:1px solid #9d916d;background:#111;box-shadow:0 3px 12px #0008;pointer-events:none}
-#video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}#camLabel{position:absolute;left:5px;top:5px;background:#111b;color:white;padding:3px 5px;border-radius:5px;font-size:9px}
-#overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(#101820bb,#101820ee);padding:18px;z-index:5}
-#welcome{width:min(440px,100%);text-align:center;background:#0c1418eF;border:1px solid #e2dab944;border-radius:14px;padding:18px}
-#welcome h1{font-size:clamp(26px,7vw,42px);letter-spacing:4px;margin:0 0 8px}#welcome p{color:#d2d8ca;line-height:1.45;font-size:13px}.sub{font-size:10px;letter-spacing:2px;color:#c5a76b}
-#welcome button{border:0;border-radius:10px;padding:11px 16px;background:#c5a76b;color:#17201c;font-weight:800}
-@media(max-width:600px){#brand{font-size:9px;padding:6px 8px}#cameraBtn{left:7px;bottom:7px;padding:9px 11px;font-size:11px}#cameraBox{right:7px;bottom:7px;width:25vw;max-width:25vw;min-width:94px}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bb8a0;font-family:Arial,sans-serif;color:#fff}
+canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+#brand{position:absolute;top:12px;left:14px;padding:8px 11px;border-radius:8px;background:#101b17b8;font-size:11px;font-weight:800;letter-spacing:1.5px}
+#hint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);padding:9px 13px;background:#101b17b8;border:1px solid #ffffff30;border-radius:8px;font-size:12px;text-align:center;white-space:nowrap}
+#crosshair{position:absolute;left:50%;top:50%;width:5px;height:5px;border:1px solid #ffffffcc;border-radius:50%;transform:translate(-50%,-50%);opacity:.8}
+#status{position:absolute;right:14px;top:12px;padding:8px 11px;border-radius:8px;background:#101b17b8;font-size:11px}
+#start{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#09120fd9;padding:20px}
+#panel{max-width:420px;width:100%;padding:24px;border-radius:15px;border:1px solid #ffffff30;background:#17231e;text-align:center}
+#panel h1{letter-spacing:4px;margin:0 0 8px;font-size:30px}
+#panel p{color:#d4dfd2;line-height:1.5;font-size:14px}
+#panel button{border:0;border-radius:9px;background:#c6a66a;color:#172019;font-weight:800;padding:12px 20px;font-size:14px}
+.small{font-size:11px!important;color:#aebcaf!important}
 </style>
 </head>
 <body>
 <div id="hud">
- <div id="top"><div id="brand">PROJECT: WILDLANDS · 0.6</div></div>
- <button id="cameraBtn">Ligar câmera</button>
- <div id="cameraBox"><video id="video" autoplay playsinline muted></video><div id="camLabel">CÂMERA</div></div>
+ <div id="brand">PROJECT: WILDLANDS · 0.7</div>
+ <div id="status">ESPADA: GUARDADA</div>
+ <div id="crosshair"></div>
+ <div id="hint">WASD mover · Mouse olhar · E sacar/guardar · Clique esquerdo atacar</div>
 </div>
-<div id="overlay"><div id="welcome">
- <div class="sub">UM MUNDO PARA EXPLORAR</div><h1>WILDLANDS</h1>
- <p>Explore a floresta em primeira pessoa. Marche para caminhar, mova as mãos para vê-las no jogo e vire a cabeça para olhar ao redor.</p>
- <p><b>Toque em entrar e depois em ligar câmera.</b> Permita o acesso à câmera.</p>
- <button id="enterBtn">Entrar no mundo</button>
-</div></div>
-
+<div id="start"><div id="panel">
+ <h1>WILDLANDS</h1><p>Uma nova versão começa aqui: exploração em primeira pessoa, cenário voxel simplificado e combate básico.</p>
+ <p><b>WASD</b> para andar · <b>Mouse</b> para olhar<br><b>E</b> para sacar ou guardar a espada<br><b>Clique esquerdo</b> para atacar</p>
+ <button id="play">ENTRAR NO MUNDO</button>
+ <p class="small">Clique no jogo para capturar o mouse. Pressione ESC para liberar.</p>
+ </div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {PoseLandmarker,HandLandmarker,FilesetResolver} from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc4c9);scene.fog=new THREE.Fog(0x9bc4c9,24,95);
-const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,180);
-const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,((('ontouchstart'in window)||navigator.maxTouchPoints>0))?0.68:0.9));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe2f2ff,0x586044,2));const sun=new THREE.DirectionalLight(0xffe5b5,2.2);sun.position.set(-12,25,12);scene.add(sun);
-const mat=c=>new THREE.MeshLambertMaterial({color:c});
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),mat(0x66834c));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;scene.add(ground);
-const pathMat=mat(0xb49b70);for(let i=0;i<22;i++){const z=8-i*4.2,x=Math.sin(i*.28)*2.2,s=new THREE.Mesh(new THREE.BoxGeometry(3.4,.035,4.6),pathMat);s.position.set(x,.005,z);s.rotation.y=Math.sin(i*.28)*-.12;scene.add(s)}
-const trunkMat=mat(0x65452f),leaves=[0x456b43,0x567d49,0x789454,0x355b43].map(mat);
-function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);const t=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,1.8,5),trunkMat);t.position.y=.9;g.add(t);for(let j=0;j<2;j++){const c=new THREE.Mesh(new THREE.ConeGeometry(j?.78:1.05,j?1.9:2.4,5),leaves[Math.floor(Math.random()*4)]);c.position.y=j?3.35:2.45;g.add(c)}scene.add(g)}
-for(let i=0;i<82;i++){const side=Math.random()<.5?-1:1;tree(side*(5+Math.random()*24),10-Math.random()*100,.65+Math.random()*1.15)}
-for(let i=0;i<12;i++){const h=new THREE.Mesh(new THREE.ConeGeometry(8+Math.random()*8,10+Math.random()*13,5),mat([0x718b72,0x829b83,0x647d70][i%3]));h.position.set((i-9)*13,4,-48-Math.random()*22);scene.add(h)}
-const arch=new THREE.Group();arch.position.set(-5,0,-24);for(const x of [-1.35,1.35]){const p=new THREE.Mesh(new THREE.BoxGeometry(.65,3.2,.7),mat(0x777c78));p.position.set(x,1.6,0);arch.add(p)}const lintel=new THREE.Mesh(new THREE.BoxGeometry(3.4,.65,.8),mat(0x777c78));lintel.position.y=3.25;arch.add(lintel);scene.add(arch);
-const tower=new THREE.Group();tower.position.set(12,0,-42);const tb=new THREE.Mesh(new THREE.BoxGeometry(3,6,3),mat(0xc5b28a));tb.position.y=3;tower.add(tb);const tr=new THREE.Mesh(new THREE.ConeGeometry(2.5,2.8,4),mat(0x76513a));tr.position.y=7.4;tr.rotation.y=Math.PI/4;tower.add(tr);scene.add(tower);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9bb8c7);
+scene.fog=new THREE.Fog(0x9bb8c7,22,82);
+const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.1,120);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
+renderer.setSize(innerWidth,innerHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xe8f2ff,0x536044,2.1));
+const sun=new THREE.DirectionalLight(0xffe2b2,2.0);sun.position.set(-15,24,12);scene.add(sun);
+
+const materials={
+ grass:new THREE.MeshLambertMaterial({color:0x66834d}),
+ dirt:new THREE.MeshLambertMaterial({color:0x9b8059}),
+ bark:new THREE.MeshLambertMaterial({color:0x65452f}),
+ leaf1:new THREE.MeshLambertMaterial({color:0x477044}),
+ leaf2:new THREE.MeshLambertMaterial({color:0x63864c}),
+ stone:new THREE.MeshLambertMaterial({color:0x858b83}),
+ stoneDark:new THREE.MeshLambertMaterial({color:0x626d68}),
+ wood:new THREE.MeshLambertMaterial({color:0x89633e}),
+};
+
+const ground=new THREE.Mesh(new THREE.BoxGeometry(180,.5,180),materials.grass);
+ground.position.set(0,-.3,-38);scene.add(ground);
+
+for(let i=0;i<22;i++){
+ const b=new THREE.Mesh(new THREE.BoxGeometry(3.2,.08,3.6),materials.dirt);
+ b.position.set(Math.sin(i*.32)*1.7,-.015,5-i*4.2);scene.add(b);
+}
+
+function blockTree(x,z,s=1){
+ const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);
+ const trunk=new THREE.Mesh(new THREE.BoxGeometry(.65,2.3,.65),materials.bark);trunk.position.y=1.15;g.add(trunk);
+ const crown1=new THREE.Mesh(new THREE.BoxGeometry(2.5,1.8,2.5),materials.leaf1);crown1.position.y=2.65;g.add(crown1);
+ const crown2=new THREE.Mesh(new THREE.BoxGeometry(1.65,1.45,1.65),materials.leaf2);crown2.position.y=3.8;g.add(crown2);
+ scene.add(g);
+}
+for(let i=0;i<74;i++){
+ const side=Math.random()<.5?-1:1;
+ blockTree(side*(5+Math.random()*22),8-Math.random()*90,.75+Math.random()*.55);
+}
+
+for(let i=0;i<16;i++){
+ const rock=new THREE.Mesh(new THREE.BoxGeometry(1+Math.random()*1.5,.6+Math.random()*.8,1+Math.random()),i%2?materials.stone:materials.stoneDark);
+ rock.position.set((Math.random()-.5)*34,.05,-12-Math.random()*65);scene.add(rock);
+}
+const ruin=new THREE.Group();ruin.position.set(-7,0,-27);
+for(const x of [-1.5,1.5]){
+ const col=new THREE.Mesh(new THREE.BoxGeometry(.8,3.5,.8),materials.stone);col.position.set(x,1.75,0);ruin.add(col);
+}
+const top=new THREE.Mesh(new THREE.BoxGeometry(4.2,.8,1),materials.stoneDark);top.position.y=3.55;ruin.add(top);scene.add(ruin);
 
 const player=new THREE.Object3D();player.position.set(0,0,7);scene.add(player);player.add(camera);camera.position.set(0,1.68,0);
-let yaw=0,pitch=0,headYaw=0,headPitch=0,targetHeadYaw=0,targetHeadPitch=0,keys={},touchMove={};const isTouch=('ontouchstart'in window)||navigator.maxTouchPoints>0;
-function look(dx,dy){yaw-=dx*.0022;pitch=Math.max(-1.15,Math.min(1.15,pitch-dy*.0022));player.rotation.y=yaw;camera.rotation.x=pitch}
-let locked=false;renderer.domElement.addEventListener('click',()=>{if(!isTouch)renderer.domElement.requestPointerLock?.()});document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);document.addEventListener('mousemove',e=>{if(locked)look(e.movementX,e.movementY)});
-let lastTouch=null;renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length)lastTouch={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});renderer.domElement.addEventListener('touchmove',e=>{if(!lastTouch||!e.touches.length)return;const t=e.touches[0];look(t.clientX-lastTouch.x,t.clientY-lastTouch.y);lastTouch={x:t.clientX,y:t.clientY}},{passive:true});renderer.domElement.addEventListener('touchend',()=>lastTouch=null);
-document.addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let yaw=0,pitch=0,locked=false;
+const keys=Object.create(null);
+document.addEventListener('keydown',e=>{
+ keys[e.key.toLowerCase()]=true;
+ if(e.key.toLowerCase()==='e'&&!e.repeat)toggleSword();
+});
+document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);
+document.addEventListener('mousemove',e=>{
+ if(!locked)return;
+ yaw-=e.movementX*.0022;
+ pitch-=e.movementY*.0022;
+ pitch=THREE.MathUtils.clamp(pitch,-1.25,1.25);
+ player.rotation.y=yaw;camera.rotation.x=pitch;
+});
+renderer.domElement.addEventListener('click',()=>{
+ if(!locked)renderer.domElement.requestPointerLock?.();
+ else attack();
+});
 
-// Mãos pequenas e estilizadas: sem braços, com poucos polígonos para aliviar o celular.
-const handRigs=[];
-const skin=new THREE.MeshLambertMaterial({color:0xd7a77e});
-const handPaths=[[1,2,4],[5,6,8],[9,10,12],[13,14,16],[17,18,20]];
-const upAxis=new THREE.Vector3(0,1,0);
-function makeHand(){
- const group=new THREE.Group();camera.add(group);
- const palm=new THREE.Mesh(new THREE.SphereGeometry(1,6,5),skin);palm.scale.set(.052,.064,.022);group.add(palm);
- const fingers=[];
- for(let i=0;i<5;i++){const a=new THREE.Mesh(new THREE.CylinderGeometry(.006,.009,1,4),skin);const b=new THREE.Mesh(new THREE.CylinderGeometry(.004,.006,1,4),skin);group.add(a,b);fingers.push([a,b]);}
- return {group,palm,fingers};
-}
-handRigs.push(makeHand(),makeHand());
-function setFingerSegment(mesh,a,b){const d=b.clone().sub(a);mesh.position.copy(a).add(b).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(upAxis,d.clone().normalize());mesh.scale.set(1,d.length(),1)}
-function updateHandRig(rig,lm){
- const pts=lm.map(p=>new THREE.Vector3((.5-p.x)*.68,(.5-p.y)*.55-.18,-.76+Math.max(-.15,Math.min(.15,p.z))*.16));
- const wrist=pts[0],knuckles=pts[9].clone().lerp(pts[17],.5);
- rig.palm.position.copy(wrist).lerp(knuckles,.48);
- rig.palm.quaternion.setFromUnitVectors(upAxis,knuckles.clone().sub(wrist).normalize());
- for(let i=0;i<5;i++){const path=handPaths[i],mid=pts[path[1]],tip=pts[path[2]];setFingerSegment(rig.fingers[i][0],pts[path[0]],mid);setFingerSegment(rig.fingers[i][1],mid,tip)}
- rig.group.visible=true;
-}
-function hideHands(){handRigs.forEach(h=>h.group.visible=false)}
+const weaponRig=new THREE.Group();weaponRig.position.set(.38,-.34,-.62);camera.add(weaponRig);
+const skin=new THREE.MeshLambertMaterial({color:0xc9946c});
+const sleeve=new THREE.MeshLambertMaterial({color:0x465b43});
+const steel=new THREE.MeshLambertMaterial({color:0xb9c4c8});
+const steelDark=new THREE.MeshLambertMaterial({color:0x65747a});
+const gold=new THREE.MeshLambertMaterial({color:0xb8954f});
+const leather=new THREE.MeshLambertMaterial({color:0x503321});
 
-const video=document.getElementById('video'),cameraBtn=document.getElementById('cameraBtn');
-let pose=null,hands=null,stream=null,lastPoseAt=0,lastHandsAt=0,calibrated=false,baseline={left:0,right:0},walkPower=0,lastStep=0,lastSide=0;
-let smoothedHands=[null,null],smoothedPose=null,headNeutral=null;
-async function startCamera(){
- try{
-  cameraBtn.disabled=true;cameraBtn.textContent='Carregando...';
-  const vision=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
-  pose=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'CPU'},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5});
-  hands=await HandLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:'CPU'},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.55,minHandPresenceConfidence:.55,minTrackingConfidence:.55});
-  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:256},height:{ideal:192},frameRate:{ideal:20,max:24}},audio:false});
-  video.srcObject=stream;await video.play();cameraBtn.textContent='Desligar câmera';cameraBtn.disabled=false;
- }catch(err){console.error(err);cameraBtn.textContent='Ligar câmera';cameraBtn.disabled=false;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;pose=null;hands=null}
-}
-function stopCamera(){cameraBtn.disabled=false;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;pose=null;hands=null;video.srcObject=null;cameraBtn.textContent='Ligar câmera';calibrated=false;walkPower=0;smoothedHands=[null,null];smoothedPose=null;headNeutral=null;targetHeadYaw=targetHeadPitch=headYaw=headPitch=0;hideHands()}
-cameraBtn.addEventListener('click',()=>stream?stopCamera():startCamera());
+const forearm=new THREE.Mesh(new THREE.BoxGeometry(.17,.18,.42),sleeve);forearm.position.set(0,-.02,.14);weaponRig.add(forearm);
+const hand=new THREE.Mesh(new THREE.BoxGeometry(.16,.14,.16),skin);hand.position.set(0,.005,-.08);weaponRig.add(hand);
 
-function updateTracking(now){
- if(!stream||video.readyState<2)return;
- if(pose&&now-lastPoseAt>=125){
-  lastPoseAt=now;const r=pose.detectForVideo(video,now);
-  if(r.landmarks?.length){
-   const p=r.landmarks[0];
-   if(!smoothedPose)smoothedPose=p.map(v=>({...v}));
-   else p.forEach((v,i)=>{smoothedPose[i].x=THREE.MathUtils.lerp(smoothedPose[i].x,v.x,.68);smoothedPose[i].y=THREE.MathUtils.lerp(smoothedPose[i].y,v.y,.68);smoothedPose[i].z=THREE.MathUtils.lerp(smoothedPose[i].z,v.z,.68)});
-   const nose=smoothedPose[0],earMidX=(smoothedPose[7].x+smoothedPose[8].x)*.5,eyeMidY=(smoothedPose[2].y+smoothedPose[5].y)*.5;
-   const faceYaw=nose.x-earMidX,facePitch=nose.y-eyeMidY;
-   if(!headNeutral)headNeutral={yaw:faceYaw,pitch:facePitch};
-   targetHeadYaw=THREE.MathUtils.clamp((faceYaw-headNeutral.yaw)*4.2,-.62,.62);
-   targetHeadPitch=THREE.MathUtils.clamp((facePitch-headNeutral.pitch)*3.4,-.38,.38);
-   if(!calibrated){baseline.left=smoothedPose[23].y-smoothedPose[25].y;baseline.right=smoothedPose[24].y-smoothedPose[26].y;calibrated=true;lastStep=now}
-   else {const l=(smoothedPose[23].y-smoothedPose[25].y)-baseline.left,rr=(smoothedPose[24].y-smoothedPose[26].y)-baseline.right,d=l-rr,mag=Math.max(l,rr);let side=Math.abs(d)>.045?Math.sign(d):0;if(side&&side!==lastSide&&mag>.035&&now-lastStep>230){lastStep=now;lastSide=side}const recent=now-lastStep<650;const target=recent?THREE.MathUtils.clamp((mag-.025)*13,0,1):0;walkPower=THREE.MathUtils.lerp(walkPower,target,.3)}
-  }else{smoothedPose=null;calibrated=false;walkPower=0;targetHeadYaw=targetHeadPitch=0}
+const sword=new THREE.Group();sword.position.set(0,.12,-.18);weaponRig.add(sword);
+const blade=new THREE.Mesh(new THREE.BoxGeometry(.075,.075,.78),steel);blade.position.z=-.49;sword.add(blade);
+const edge=new THREE.Mesh(new THREE.BoxGeometry(.018,.085,.76),steelDark);edge.position.set(.046,0,-.49);sword.add(edge);
+const guard=new THREE.Mesh(new THREE.BoxGeometry(.34,.075,.11),gold);guard.position.z=-.08;sword.add(guard);
+const grip=new THREE.Mesh(new THREE.BoxGeometry(.095,.095,.32),leather);grip.position.z=.12;sword.add(grip);
+const pommel=new THREE.Mesh(new THREE.BoxGeometry(.14,.13,.12),gold);pommel.position.z=.31;sword.add(pommel);
+sword.rotation.x=-.12;
+let swordEquipped=false,attackStart=-1,attackDuration=.34;
+weaponRig.visible=false;
+function toggleSword(){
+ swordEquipped=!swordEquipped;
+ weaponRig.visible=swordEquipped;
+ document.getElementById('status').textContent=swordEquipped?'ESPADA: EQUIPADA':'ESPADA: GUARDADA';
+}
+function attack(){
+ if(!swordEquipped||attackStart>=0)return;
+ attackStart=performance.now();
+}
+
+let mouseSway=0,mouseSwayTarget=0,walkTime=0;
+document.addEventListener('mousemove',e=>{
+ if(locked)mouseSwayTarget=THREE.MathUtils.clamp(-e.movementX*.002,-.12,.12);
+});
+let previous=performance.now();
+function animate(now){
+ requestAnimationFrame(animate);
+ const dt=Math.min((now-previous)/1000,.04);previous=now;
+ const forward=(keys.w?1:0)-(keys.s?1:0);
+ const side=(keys.d?1:0)-(keys.a?1:0);
+ const moving=forward!==0||side!==0;
+ if(moving){
+  const fwd=new THREE.Vector3(0,0,-1).applyQuaternion(player.quaternion);
+  const right=new THREE.Vector3(1,0,0).applyQuaternion(player.quaternion);
+  const dir=fwd.multiplyScalar(forward).add(right.multiplyScalar(side)).normalize();
+  player.position.addScaledVector(dir,4.2*dt);
+  walkTime+=dt*9;
  }
- if(hands&&now-lastHandsAt>=83){
-  lastHandsAt=now;const r=hands.detectForVideo(video,now),found=r.landmarks||[];hideHands();
-  const sorted=found.map(lm=>({lm,x:lm.reduce((sum,p)=>sum+p.x,0)/lm.length})).sort((a,b)=>a.x-b.x);
-  sorted.forEach((item,i)=>{if(i<2){if(!smoothedHands[i])smoothedHands[i]=item.lm.map(p=>({...p}));else item.lm.forEach((p,j)=>{smoothedHands[i][j].x=THREE.MathUtils.lerp(smoothedHands[i][j].x,p.x,.78);smoothedHands[i][j].y=THREE.MathUtils.lerp(smoothedHands[i][j].y,p.y,.78);smoothedHands[i][j].z=THREE.MathUtils.lerp(smoothedHands[i][j].z,p.z,.78)});updateHandRig(handRigs[i],smoothedHands[i])}});
-  for(let i=sorted.length;i<2;i++)smoothedHands[i]=null;
- }
-}
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-35,35);
+ player.position.z=THREE.MathUtils.clamp(player.position.z,-88,12);
+ camera.position.y=1.68+(moving?Math.sin(walkTime)*.035:0);
 
-let last=performance.now(),lastRender=0;const mobile=(('ontouchstart'in window)||navigator.maxTouchPoints>0),renderInterval=mobile?1000/30:1000/60;
-function animate(now){requestAnimationFrame(animate);const dt=Math.min(.04,(now-last)/1000);last=now;updateTracking(now);
- headYaw=THREE.MathUtils.lerp(headYaw,targetHeadYaw,.16);headPitch=THREE.MathUtils.lerp(headPitch,targetHeadPitch,.16);camera.rotation.y=headYaw;camera.rotation.x=pitch+headPitch;
- if(now-lastRender<renderInterval)return;lastRender=now;
- let f=(keys.w||keys.arrowup||touchMove.forward?1:0)-(keys.s||keys.arrowdown||touchMove.back?1:0),s=(keys.d||keys.arrowright||touchMove.right?1:0)-(keys.a||keys.arrowleft||touchMove.left?1:0),manual=Math.abs(f)+Math.abs(s)>0,speed=manual?4.2:(calibrated?walkPower*3.4:0);
- if(speed>0){const forward=new THREE.Vector3(0,0,-1).applyQuaternion(player.quaternion),right=new THREE.Vector3(1,0,0).applyQuaternion(player.quaternion);if(!manual)player.position.addScaledVector(forward,speed*dt);else player.position.addScaledVector(forward.multiplyScalar(f).add(right.multiplyScalar(s)).normalize(),speed*dt)}
- player.position.x=THREE.MathUtils.clamp(player.position.x,-18,18);player.position.z=THREE.MathUtils.clamp(player.position.z,-88,12);camera.position.y=1.68+(speed>0?Math.sin(now*.012)*.018:0);
- renderer.render(scene,camera)}
+ mouseSway=THREE.MathUtils.lerp(mouseSway,mouseSwayTarget,.18);
+ mouseSwayTarget=THREE.MathUtils.lerp(mouseSwayTarget,0,.12);
+ if(swordEquipped){
+  weaponRig.position.x=.38+mouseSway;
+  weaponRig.position.y=-.34+(moving?Math.sin(walkTime*2)*.018:0);
+  weaponRig.rotation.z=-mouseSway*.8;
+  if(attackStart>=0){
+   const p=(now-attackStart)/(attackDuration*1000);
+   if(p>=1)attackStart=-1;
+   else{
+    const swing=Math.sin(p*Math.PI);
+    sword.rotation.y=-.12+Math.sin(p*Math.PI)*1.35;
+    sword.rotation.x=-.12-swing*.42;
+    weaponRig.position.x=.38+mouseSway-swing*.12;
+   }
+  }else{
+   sword.rotation.y=THREE.MathUtils.lerp(sword.rotation.y,-.12,.18);
+   sword.rotation.x=THREE.MathUtils.lerp(sword.rotation.x,-.12,.18);
+  }
+ }
+ renderer.render(scene,camera);
+}
 requestAnimationFrame(animate);
-document.getElementById('enterBtn').addEventListener('click',()=>document.getElementById('overlay').style.display='none');
 
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+document.getElementById('play').addEventListener('click',()=>{
+ document.getElementById('start').style.display='none';
+ renderer.domElement.requestPointerLock?.();
+});
+addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
+});
 </script>
 </body>
 </html>
