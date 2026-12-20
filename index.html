@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>PROJECT: WILDLANDS 0.3</title>
+<title>PROJECT: WILDLANDS 0.4</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#f4f0df;font-family:Arial,sans-serif}
 canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none}.panel{pointer-events:auto;background:#0c1418d9;border:1px solid #e2dab944;backdrop-filter:blur(8px);border-radius:14px;padding:12px}
@@ -38,7 +38,7 @@ button{border:0;border-radius:10px;padding:10px 12px;background:#c5a76b;color:#1
 <body>
 <div id="hud">
  <div id="top">
-  <div class="panel"><div id="brand">PROJECT: WILDLANDS</div><div id="status">Protótipo 0.3 · Interface mobile atualizada · Mãos em primeira pessoa</div></div>
+  <div class="panel"><div id="brand">PROJECT: WILDLANDS</div><div id="status">Protótipo 0.4 · Braços em primeira pessoa · Interface mobile</div></div>
   <div class="panel" style="font-size:11px;text-align:right">Movimento: <b id="moveMode">teclado/toque</b><div id="handStatus" style="color:#c8d5c2;margin-top:4px">Mãos: aguardando câmera</div><div id="coords" style="color:#c8d5c2;margin-top:4px">Exploração livre</div></div>
  </div>
  <div id="center"></div>
@@ -58,7 +58,7 @@ button{border:0;border-radius:10px;padding:10px 12px;background:#c5a76b;color:#1
 </div>
 <div id="overlay"><div id="welcome" class="panel">
  <div class="sub">UM MUNDO PARA EXPLORAR</div><h1>WILDLANDS</h1>
- <p>Agora suas mãos também entram no mundo. Explore a floresta em primeira pessoa, caminhe marchando parado e veja suas mãos acompanharem seus gestos.</p>
+ <p>Agora seus braços e mãos entram no mundo. Explore a floresta em primeira pessoa, caminhe marchando parado e veja seus movimentos acompanharem a câmera.</p>
  <p><b>Para testar:</b> entre no mundo, ligue a câmera e permita o acesso. Use o site em HTTPS.</p>
  <div class="row" style="justify-content:center"><button id="enterBtn">Entrar no mundo</button></div>
 </div></div>
@@ -94,6 +94,29 @@ bindHold('forward','forward');bindHold('back','back');bindHold('left','left');bi
 const handRigs=[];
 const handBones=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 const skin= new THREE.MeshLambertMaterial({color:0xd7a77e});
+// Braços em primeira pessoa: segmentos acompanham ombros, cotovelos e pulsos detectados.
+const armRigs=[];
+function makeArmRig(){
+ const group=new THREE.Group();camera.add(group);
+ const upper=new THREE.Mesh(new THREE.CylinderGeometry(.075,.105,1,7),skin);
+ const fore=new THREE.Mesh(new THREE.CylinderGeometry(.055,.078,1,7),skin);
+ const shoulder=new THREE.Mesh(new THREE.SphereGeometry(.09,7,6),skin);
+ const elbow=new THREE.Mesh(new THREE.SphereGeometry(.065,7,6),skin);
+ const wrist=new THREE.Mesh(new THREE.SphereGeometry(.052,7,6),skin);
+ group.add(upper,fore,shoulder,elbow,wrist);
+ return {group,upper,fore,shoulder,elbow,wrist};
+}
+armRigs.push(makeArmRig(),makeArmRig());
+function setArmSegment(mesh,a,b){const d=b.clone().sub(a);mesh.position.copy(a).add(b).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());mesh.scale.set(1,d.length(),1)}
+function updateArmRig(rig,landmarks,side){
+ const ids=side===0?[11,13,15]:[12,14,16];
+ const pts=ids.map(i=>{const p=landmarks[i];return new THREE.Vector3((.5-p.x)*1.28,(.5-p.y)*.94-.08,-.88+Math.max(-.18,Math.min(.18,p.z))*.25)});
+ const [shoulder,elbow,wrist]=pts;
+ rig.shoulder.position.copy(shoulder);rig.elbow.position.copy(elbow);rig.wrist.position.copy(wrist);
+ setArmSegment(rig.upper,shoulder,elbow);setArmSegment(rig.fore,elbow,wrist);
+ rig.group.visible=true;
+}
+function hideArms(){armRigs.forEach(a=>a.group.visible=false)}
 function makeHand(){
  const group=new THREE.Group();camera.add(group);
  const palm=new THREE.Mesh(new THREE.BoxGeometry(.16,.19,.055),skin);group.add(palm);
@@ -128,13 +151,13 @@ async function startCamera(){
   video.srcObject=stream;await video.play();calibrateBtn.disabled=false;cameraBtn.textContent='Desligar câmera';message.textContent='Câmera ligada! Mostre uma ou as duas mãos para a câmera.';
  }catch(err){console.error(err);message.textContent='Não foi possível ligar a câmera. Verifique a permissão e tente novamente.';if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;pose=null;hands=null}
 }
-function stopCamera(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;pose=null;hands=null;video.srcObject=null;cameraBtn.textContent='Ligar câmera';calibrateBtn.disabled=true;calibrated=false;walkPower=0;hideHands();document.getElementById('handStatus').textContent='Mãos: câmera desligada';document.getElementById('moveMode').textContent='teclado/toque';message.textContent='Câmera desligada.'}
+function stopCamera(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;pose=null;hands=null;video.srcObject=null;cameraBtn.textContent='Ligar câmera';calibrateBtn.disabled=true;calibrated=false;walkPower=0;hideHands();hideArms();document.getElementById('handStatus').textContent='Mãos: câmera desligada';document.getElementById('moveMode').textContent='teclado/toque';message.textContent='Câmera desligada.'}
 cameraBtn.addEventListener('click',()=>stream?stopCamera():startCamera());
 calibrateBtn.addEventListener('click',()=>{if(!pose||video.readyState<2)return;const r=pose.detectForVideo(video,performance.now());if(!r.landmarks?.length){message.textContent='Não encontrei seu corpo. Tente aparecer de corpo inteiro.';return}const p=r.landmarks[0];baseline.left=p[23].y-p[25].y;baseline.right=p[24].y-p[26].y;calibrated=true;lastStep=performance.now();lastSide=0;message.textContent='Passos calibrados! Marche no lugar para caminhar.'});
 
 function updateTracking(now){
  if(!stream||video.readyState<2||video.currentTime===lastVideoTime)return;lastVideoTime=video.currentTime;
- if(pose){const r=pose.detectForVideo(video,now);if(r.landmarks?.length&&calibrated){const p=r.landmarks[0],l=(p[23].y-p[25].y)-baseline.left,rr=(p[24].y-p[26].y)-baseline.right,d=l-rr,mag=Math.max(l,rr);let side=Math.abs(d)>.045?Math.sign(d):0;if(side&&side!==lastSide&&mag>.035&&now-lastStep>230){lastStep=now;lastSide=side}const recent=now-lastStep<650;const target=recent?THREE.MathUtils.clamp((mag-.025)*13,0,1):0;walkPower=THREE.MathUtils.lerp(walkPower,target,.22);document.getElementById('walkfill').style.width=(walkPower*100)+'%';document.getElementById('moveMode').textContent=walkPower>.12?'marcha detectada':'aguardando passos'}}
+ if(pose){const r=pose.detectForVideo(video,now);if(r.landmarks?.length){const p=r.landmarks[0];updateArmRig(armRigs[0],p,0);updateArmRig(armRigs[1],p,1);if(calibrated){const l=(p[23].y-p[25].y)-baseline.left,rr=(p[24].y-p[26].y)-baseline.right,d=l-rr,mag=Math.max(l,rr);let side=Math.abs(d)>.045?Math.sign(d):0;if(side&&side!==lastSide&&mag>.035&&now-lastStep>230){lastStep=now;lastSide=side}const recent=now-lastStep<650;const target=recent?THREE.MathUtils.clamp((mag-.025)*13,0,1):0;walkPower=THREE.MathUtils.lerp(walkPower,target,.22);document.getElementById('walkfill').style.width=(walkPower*100)+'%';document.getElementById('moveMode').textContent=walkPower>.12?'marcha detectada':'aguardando passos'}}else hideArms()}
  if(hands){const r=hands.detectForVideo(video,now),found=r.landmarks||[];handCount=found.length;hideHands();if(found.length){const sorted=found.map((lm,i)=>({lm,x:lm.reduce((s,p)=>s+p.x,0)/lm.length})).sort((a,b)=>a.x-b.x);sorted.forEach((item,i)=>{if(i<2)updateHandRig(handRigs[i],item.lm)});handGestureText=found.map(lm=>{const wrist=lm[0],tips=[4,8,12,16,20];const avg=tips.reduce((s,i)=>s+Math.hypot(lm[i].x-wrist.x,lm[i].y-wrist.y),0)/5;return avg<.23?'punho fechado':'mão aberta'}).join(' · ')}else handGestureText='nenhuma';
  document.getElementById('handStatus').textContent=`Mãos: ${handCount}/2 · ${handGestureText}`}
 }
